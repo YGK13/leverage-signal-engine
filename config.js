@@ -10,13 +10,14 @@ loadEnv({ override: true }); // override: true so process env blanks don't block
 // Every Claude call goes through Vercel AI Gateway, which names models as
 // `anthropic/<model>`. ANTHROPIC_MODEL may still hold a bare Anthropic id
 // (production had `claude-opus-4-7`), so the bare ids these docs have used
-// map to the same model's gateway slug. Any other bare id fails config
-// validation instead of being guessed.
+// map to a gateway slug. Yuri chose (2026-11-28) to move production's Opus 4.7
+// up to Opus 5.5, so `claude-opus-4-7` now maps to the default. Any other bare
+// id fails config validation instead of being guessed.
 export const AI_GATEWAY_BASE_URL = 'https://ai-gateway.vercel.sh';
 export const DEFAULT_MODEL = 'anthropic/claude-opus-5.5';
 const BARE_TO_GATEWAY = {
   'claude-opus-5-5': 'anthropic/claude-opus-5.5',
-  'claude-opus-4-7': 'anthropic/claude-opus-4.7',
+  'claude-opus-4-7': DEFAULT_MODEL, // upgraded to Opus 5.5 by decision, not an equivalent
   'claude-sonnet-5': 'anthropic/claude-sonnet-5',
   'claude-haiku-4-5-20251001': 'anthropic/claude-haiku-4.5',
 };

@@ -37,7 +37,7 @@ describe('lib/anthropic.js through Vercel AI Gateway', () => {
   });
 
   it('maps known bare Anthropic ids to the same model and refuses unknown ones', () => {
-    assert.equal(toGatewayModel('claude-opus-4-7'), 'anthropic/claude-opus-4.7');
+    assert.equal(toGatewayModel('claude-opus-4-7'), 'anthropic/claude-opus-5.5');
     assert.equal(toGatewayModel('claude-opus-5-5'), 'anthropic/claude-opus-5.5');
     assert.equal(toGatewayModel('claude-sonnet-5'), 'anthropic/claude-sonnet-5');
     assert.equal(toGatewayModel('anthropic/claude-sonnet-5.5'), 'anthropic/claude-sonnet-5.5');
