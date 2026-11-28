@@ -314,29 +314,29 @@ If your URL shows dashes in the ID (`3643bb41-2ed4-8147-8d6e-f71dea3f0f1d`), you
 
 ## Part 4: Claude / Anthropic API Setup
 
+Every Claude call goes through **Vercel AI Gateway** (`https://ai-gateway.vercel.sh`), which speaks the Anthropic Messages format, so the code still uses the Anthropic SDK. Spend and latency show in the Vercel dashboard under AI Gateway.
+
 ### Getting an API Key
 
-1. Go to https://console.anthropic.com
-2. Sign in or create an account.
-3. Navigate to **Settings → API Keys**.
-4. Click **"Create Key"**.
-5. Name it "Leverage Signal Engine".
-6. Copy the key. It starts with `sk-ant-`. You cannot retrieve it again after closing the dialog.
-7. Add credits under **Settings → Billing**. The free tier is $5 at signup. Monthly runs will cost $3-4 (Opus) or under $1 (Sonnet).
+1. Open the Vercel dashboard, team ygk13s-projects.
+2. Go to **AI Gateway → API Keys**.
+3. Click **Create Key** and name it "Leverage Signal Engine".
+4. Copy the key. You cannot retrieve it again after closing the dialog.
+5. Set it as `AI_GATEWAY_API_KEY` in `.env` (and on the Vercel project for the cron). Monthly runs will cost $3-4 (Opus) or under $1 (Sonnet).
 
 ---
 
 ### Model Choice
 
-Set `ANTHROPIC_MODEL` in your `.env`:
+Set `ANTHROPIC_MODEL` in your `.env` to a gateway slug (`creator/model`). The bare ids in older notes (`claude-opus-5-5`, `claude-opus-4-7`, `claude-sonnet-5`, `claude-haiku-4-5-20251001`) are mapped to their slugs; any other bare id stops the run with a config error.
 
 | Model | Speed | Cost per run | Quality | Use case |
 |-------|-------|-------------|---------|----------|
-| `claude-opus-5-5` | Slower (~30s) | ~$0.10-0.15 | Best | Production daily runs |
-| `claude-sonnet-5` | Faster (~10s) | ~$0.02-0.04 | Very good | Iteration, testing, budget runs |
-| `claude-haiku-4-5-20251001` | Fastest (<5s) | ~$0.005 | Good for picking only | Not recommended for full drafts |
+| `anthropic/claude-opus-5.5` | Slower (~30s) | ~$0.10-0.15 | Best | Production daily runs |
+| `anthropic/claude-sonnet-5` | Faster (~10s) | ~$0.02-0.04 | Very good | Iteration, testing, budget runs |
+| `anthropic/claude-haiku-4.5` | Fastest (<5s) | ~$0.005 | Good for picking only | Not recommended for full drafts |
 
-**Recommendation:** use `claude-opus-5-5` for production. Use `claude-sonnet-5` while you are calibrating prompts to avoid burning credits on test runs.
+**Recommendation:** use `anthropic/claude-opus-5.5` for production. Use `anthropic/claude-sonnet-5` while you are calibrating prompts to avoid burning credits on test runs.
 
 ---
 
@@ -500,7 +500,7 @@ import { config as loadEnv } from 'dotenv';
 loadEnv({ override: true });
 ```
 
-The `override: true` flag is required when running under Claude Code or any environment that pre-sets environment variables. Without it, dotenv skips values that already exist in `process.env` even if the actual value is an empty string `""`. With `override: true`, your `.env` file wins regardless. This solves the "ANTHROPIC_API_KEY reads as empty even though I set it in .env" problem.
+The `override: true` flag is required when running under Claude Code or any environment that pre-sets environment variables. Without it, dotenv skips values that already exist in `process.env` even if the actual value is an empty string `""`. With `override: true`, your `.env` file wins regardless. This solves the "AI_GATEWAY_API_KEY reads as empty even though I set it in .env" problem.
 
 ---
 
@@ -597,9 +597,9 @@ This installs: `@anthropic-ai/sdk`, `@notionhq/client`, `axios`, `dotenv` and `n
 **Every variable the system uses:**
 
 ```env
-# Anthropic
-ANTHROPIC_API_KEY=sk-ant-REPLACE_ME
-ANTHROPIC_MODEL=claude-opus-5-5
+# Claude via Vercel AI Gateway
+AI_GATEWAY_API_KEY=REPLACE_ME
+ANTHROPIC_MODEL=anthropic/claude-opus-5.5
 
 # Notion
 NOTION_API_KEY=ntn_REPLACE_ME
@@ -643,7 +643,7 @@ cp env.example.txt .env
 # Copy the file first using Git Bash, then fill values in VS Code.
 # If you must write it fresh in PowerShell, use this exact syntax:
 $content = @"
-ANTHROPIC_API_KEY=sk-ant-yourkey
+AI_GATEWAY_API_KEY=yourgatewaykey
 NOTION_API_KEY=ntn_yourkey
 NOTION_PAGE_ID=yourpageid
 BEEHIIV_API_KEY=yourkey
@@ -680,7 +680,7 @@ npm run test-anthropic
 ```
 Expected:
 ```json
-{ "ok": true, "model": "claude-opus-5-5", "response": "OK" }
+{ "ok": true, "model": "anthropic/claude-opus-5.5", "response": "OK" }
 ```
 If you get `401 Unauthorized`: the API key is wrong or has a leading space. Check your `.env`.
 
@@ -1016,14 +1016,14 @@ If your scores are consistently 6-7 after 5+ runs, the issue is in the prompts, 
 
 ## Part 10: Common Errors and Fixes
 
-### `API token is invalid` (401 from Anthropic)
+### `API token is invalid` (401 from the AI Gateway)
 
 **Cause:** The API key in `.env` is wrong, has a leading/trailing space, or the `.env` file has a BOM.
 
 **Fix:**
-1. Open `.env` in VS Code. Check that `ANTHROPIC_API_KEY=sk-ant-...` has no space before `sk-`.
+1. Open `.env` in VS Code. Check that `AI_GATEWAY_API_KEY=...` has no space before the key.
 2. In VS Code bottom bar, check the encoding shows "UTF-8" not "UTF-8 with BOM". If it shows BOM: click it, select "Reopen with Encoding" → "UTF-8".
-3. Regenerate the API key at https://console.anthropic.com/settings/keys if still failing.
+3. Create a new key in the Vercel dashboard under AI Gateway > API Keys if still failing.
 
 ---
 
@@ -1055,11 +1055,11 @@ If your scores are consistently 6-7 after 5+ runs, the issue is in the prompts, 
 
 ---
 
-### `ANTHROPIC_API_KEY reads as empty` Even Though It Is in `.env`
+### `AI_GATEWAY_API_KEY reads as empty` Even Though It Is in `.env`
 
 **Two causes:**
 
-**Cause A: BOM in the `.env` file.** Windows Notepad and PowerShell's `Out-File -Encoding utf8` add a UTF-8 BOM (byte order mark) to the file. The BOM character (`﻿`) gets prepended to the first variable name. The key appears as `﻿ANTHROPIC_API_KEY` internally, which does not match `ANTHROPIC_API_KEY`. Result: reads as empty.
+**Cause A: BOM in the `.env` file.** Windows Notepad and PowerShell's `Out-File -Encoding utf8` add a UTF-8 BOM (byte order mark) to the file. The BOM character (`﻿`) gets prepended to the first variable name. The key appears as `﻿AI_GATEWAY_API_KEY` internally, which does not match `AI_GATEWAY_API_KEY`. Result: reads as empty.
 
 **Fix A:** Recreate `.env` using the PowerShell method in Part 6 (`[System.IO.File]::WriteAllText` with `UTF8Encoding($false)`) or copy from Git Bash and edit in VS Code.
 
@@ -1104,8 +1104,8 @@ This is not an error — it is a calibration signal. See the troubleshooting tab
 ### Environment Variables Checklist
 
 ```
-ANTHROPIC_API_KEY          ← from console.anthropic.com (starts with sk-ant-)
-ANTHROPIC_MODEL            ← claude-opus-5-5 (production) or claude-sonnet-5 (testing)
+AI_GATEWAY_API_KEY         ← from Vercel dashboard → AI Gateway → API Keys
+ANTHROPIC_MODEL            ← anthropic/claude-opus-5.5 (production) or anthropic/claude-sonnet-5 (testing)
 NOTION_API_KEY             ← from notion.so/profile/integrations (starts with ntn_)
 NOTION_PAGE_ID             ← 32-char hex from your Research Catalog page URL
 BEEHIIV_API_KEY            ← from Beehiiv Settings → Integrations → API

@@ -6,10 +6,33 @@
 import { config as loadEnv } from 'dotenv';
 loadEnv({ override: true }); // override: true so process env blanks don't block .env values
 
+// --- Model ids (Vercel AI Gateway slugs, creator/model) ---
+// Every Claude call goes through Vercel AI Gateway, which names models as
+// `anthropic/<model>`. ANTHROPIC_MODEL may still hold a bare Anthropic id
+// (production had `claude-opus-4-7`), so the bare ids these docs have used
+// map to the same model's gateway slug. Any other bare id fails config
+// validation instead of being guessed.
+export const AI_GATEWAY_BASE_URL = 'https://ai-gateway.vercel.sh';
+export const DEFAULT_MODEL = 'anthropic/claude-opus-5.5';
+const BARE_TO_GATEWAY = {
+  'claude-opus-5-5': 'anthropic/claude-opus-5.5',
+  'claude-opus-4-7': 'anthropic/claude-opus-4.7',
+  'claude-sonnet-5': 'anthropic/claude-sonnet-5',
+  'claude-haiku-4-5-20251001': 'anthropic/claude-haiku-4.5',
+};
+
+export function toGatewayModel(id) {
+  if (!id) return DEFAULT_MODEL;
+  if (id.includes('/')) return id;
+  return BARE_TO_GATEWAY[id] || null;
+}
+
 export const CONFIG = {
   // --- API keys (from .env) ---
-  anthropicKey: process.env.ANTHROPIC_API_KEY,
-  anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
+  // Vercel AI Gateway key; the gateway forwards to Anthropic.
+  gatewayKey: process.env.AI_GATEWAY_API_KEY,
+  anthropicModelRaw: process.env.ANTHROPIC_MODEL,
+  anthropicModel: toGatewayModel(process.env.ANTHROPIC_MODEL),
   notionKey: process.env.NOTION_API_KEY,
   notionPageId: process.env.NOTION_PAGE_ID,
   beehiivKey: process.env.BEEHIIV_API_KEY,
@@ -194,7 +217,7 @@ export function withUtm(url, campaign) {
 export function validateConfig() {
   // In 'db' mode the page id is not used, so drop it from the required list.
   const required = [
-    'anthropicKey',
+    'gatewayKey',
     'notionKey',
     'beehiivKey',
     'beehiivPublicationId',
@@ -206,6 +229,12 @@ export function validateConfig() {
   if (missing.length > 0) {
     throw new Error(
       `Missing required env vars: ${missing.join(', ')}. See .env.example.`
+    );
+  }
+
+  if (!CONFIG.anthropicModel) {
+    throw new Error(
+      `ANTHROPIC_MODEL='${CONFIG.anthropicModelRaw}' is not a Vercel AI Gateway slug. Use creator/model, e.g. ${DEFAULT_MODEL}.`
     );
   }
 

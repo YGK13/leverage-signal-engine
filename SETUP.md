@@ -23,8 +23,8 @@ npm install
 
 ## 2. Get API keys
 
-### a) Anthropic
-Already set up. Copy `ANTHROPIC_API_KEY` from your existing `.env_1`.
+### a) Claude (through Vercel AI Gateway)
+Create a key in the Vercel dashboard under AI Gateway > API Keys (team ygk13s-projects) and set it as `AI_GATEWAY_API_KEY`. Claude calls go through the gateway, so no Anthropic key is needed.
 
 ### b) Notion
 1. Open https://www.notion.so/profile/integrations
@@ -63,7 +63,7 @@ cp env.example.txt .env
 ```
 
 Open `.env` and fill in:
-- `ANTHROPIC_API_KEY`
+- `AI_GATEWAY_API_KEY`
 - `NOTION_API_KEY`
 - `BEEHIIV_API_KEY`
 - `BEEHIIV_PUBLICATION_ID` ← the NEW Signal publication, not Brief
@@ -74,7 +74,7 @@ Open `.env` and fill in:
 ## 4. Verify each connection (smoke tests)
 
 ```bash
-npm run test-anthropic   # Should print: { ok: true, model: 'claude-opus-5-5', response: 'OK' }
+npm run test-anthropic   # Should print: { ok: true, model: 'anthropic/claude-opus-5.5', response: 'OK' }
 npm run test-notion      # Should print today's daily update from the catalog
 npm run test-beehiiv     # Should print: { ok: true, publicationName: 'The Leverage Signal' }
 ```
