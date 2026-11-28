@@ -12,7 +12,8 @@
     "test-anthropic": "node -e \"import('./lib/anthropic.js').then(m => m.testCall().then(console.log))\"",
     "test-beehiiv": "node -e \"import('./lib/beehiiv.js').then(m => m.testConnection().then(console.log))\"",
     "test-full-dry": "node run-daily.js --dry-run",
-    "rerun": "node run-daily.js --force-rerun"
+    "rerun": "node run-daily.js --force-rerun",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.40.0",

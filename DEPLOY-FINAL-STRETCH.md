@@ -19,8 +19,8 @@ once and the cron starts producing drafts on the next 06:30 IDT weekday.
 From `C:/Users/yurik/Downloads/leverage-signal-engine`:
 
 ```bash
-# Anthropic key from console.anthropic.com → API Keys
-printf "sk-ant-..." | vercel env add ANTHROPIC_API_KEY production
+# Vercel AI Gateway key from the Vercel dashboard → AI Gateway → API Keys
+printf "..." | vercel env add AI_GATEWAY_API_KEY production
 
 # Notion integration token. Use the same "Leverage Signal Engine"
 # integration the .env already has, from notion.so/profile/integrations

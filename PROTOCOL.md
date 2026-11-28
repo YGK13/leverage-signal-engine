@@ -136,7 +136,7 @@ If `npm install` finishes without red errors, you are good. Warnings are fine.
 
 You need four credentials. Each takes two to four minutes.
 
-1. **Anthropic API key.** Sign in at `console.anthropic.com`. Click API Keys. Create a new key. Copy it. Format: `sk-ant-...`.
+1. **Vercel AI Gateway API key.** Claude calls go through Vercel AI Gateway. In the Vercel dashboard (team ygk13s-projects), open AI Gateway, API Keys. Create a new key. Copy it into `AI_GATEWAY_API_KEY`.
 2. **Notion integration token.** Sign in at `notion.so/profile/integrations`. New integration. Name it "Leverage Signal Engine". Workspace: yours. Capabilities: Read content only. Submit. Copy the Internal Integration Token. Format: `ntn_...`. **Then go to your research catalog page in Notion, click the three dots top-right, Connections, add Leverage Signal Engine.** This step is the single most common install failure. Do not skip it.
 3. **Beehiiv API key and publication ID.** Sign in at `app.beehiiv.com`. Top-left, switch into your Signal publication (create one first if you do not have it: name it "The Leverage Signal", subtitle "Daily AI economy intelligence for operators"). Settings, Integrations, API. Create a new key, scope Read + Write. Copy it. The publication ID is on the same page or in the URL when you are in the publication dashboard. Format: `pub_...` or a bare UUID.
 4. **Resend API key.** Sign in at `resend.com`. Verify a domain you control (use one you already own, do not buy a new domain for this). Copy the API key. Format: `re_...`. If you do not want to set up Resend, skip it. The engine prints the notification to console instead, and you can manually check Beehiiv for the draft.
