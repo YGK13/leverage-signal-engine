@@ -18,8 +18,11 @@ export const DEFAULT_MODEL = 'anthropic/claude-opus-5.5';
 const BARE_TO_GATEWAY = {
   'claude-opus-5-5': 'anthropic/claude-opus-5.5',
   'claude-opus-4-7': DEFAULT_MODEL, // upgraded to Opus 5.5 by decision, not an equivalent
-  'claude-sonnet-5': 'anthropic/claude-sonnet-5',
-  'claude-haiku-4-5-20251001': 'anthropic/claude-haiku-4.5',
+  'claude-sonnet-5-5': 'anthropic/claude-sonnet-5.5',
+  'claude-haiku-5-5': 'anthropic/claude-haiku-5.5',
+  // Older bare ids map to their 5.5 successor (Yuri, 2026-11-30).
+  'claude-sonnet-5': 'anthropic/claude-sonnet-5.5',
+  'claude-haiku-4-5-20251001': 'anthropic/claude-haiku-5.5',
 };
 
 export function toGatewayModel(id) {
